@@ -10,6 +10,37 @@ A small network intrusion detector that reads a packet capture and reports three
 | `syn_flood` | 100+ SYNs to one service within 10 s, 80% or more never completed | T1498.001 |
 | `arp_spoofing` | one IP address claimed by more than one MAC address | T1557.002 |
 
+## Demo
+
+![Animated terminal demo](docs/demo.gif)
+
+The demo first writes a synthetic capture that mixes normal handshakes with three attacks, then analyses it.
+
+1. **Port scan:** `198.51.100.7` sends SYNs to many ports on one server. A normal client uses one or two.
+2. **SYN flood:** hundreds of connections are opened and never completed, which can exhaust the server's connection queue.
+3. **ARP spoofing:** two MAC addresses both claim `192.0.2.1`. An attacker does this to receive traffic meant for the gateway.
+
+The normal handshakes raise no alert, because they are completed with an ACK and use one port.
+
+<details><summary>Still image of the full output</summary>
+
+![Program output](docs/output.png)
+
+</details>
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[pcap file] --> B[Parse Ethernet, ARP, IPv4, TCP]
+  B --> C[ARP: one IP, several MACs?]
+  B --> D[SYNs: many ports from one source?]
+  B --> E[SYNs: many half-open to one service?]
+  C --> F[Alerts]
+  D --> F
+  E --> F
+```
+
 ## Use
 
 ```bash
